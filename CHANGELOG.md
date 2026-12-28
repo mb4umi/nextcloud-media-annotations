@@ -4,6 +4,8 @@
 - Improve sidebar controls and playback when opening comments from Files.
 - Exclude the unused Node Buffer shim from browser builds and align app metadata with the App Store schema.
 
+- 2026-12-28T19:32:42+01:00 — Wait for a status update to finish before accepting another approval. Show the saved status on the review indicator.
+
 ## Development notes
 
 - 2026-12-28T13:15:04+01:00 — Upgrade axios to 1.23.0, parse5 to 8.1.1 and postcss-selector-parser 7 to 7.2.1. Override domutils for htmlparser2 8 in the Stylelint toolchain with 4.1.2. [Verification](docs/dependency-maintenance-2026-12-28.md)

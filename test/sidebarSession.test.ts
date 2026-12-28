@@ -181,6 +181,26 @@ describe('review draft and keyboard fixes', () => {
 		expect(api.createPublicAnnotation).not.toHaveBeenCalled()
 	})
 
+	it('waits for the saved status before allowing a second approval', async () => {
+		const saved = { id: 1, fileId: 10, updatedAt: 1, updatedBy: 'owner', status: 'in_review' as const }
+		let finish!: () => void
+		vi.mocked(updateStatus).mockImplementationOnce(() => new Promise(resolve => {
+			finish = () => resolve(saved)
+		}))
+		await mount(false)
+		const select = container.querySelector<HTMLSelectElement>('.ma-status__select')!
+		select.value = 'in_review'
+		select.dispatchEvent(new Event('change'))
+		expect(select.disabled).toBe(true)
+		expect(select.closest('.ma-status')?.getAttribute('data-review-status')).toBe('none')
+		vi.mocked(fetchStatus).mockResolvedValue(saved)
+		finish()
+		await vi.advanceTimersByTimeAsync(60)
+		const refreshed = container.querySelector<HTMLSelectElement>('.ma-status__select')!
+		expect(refreshed.disabled).toBe(false)
+		expect(refreshed.value).toBe('in_review')
+	})
+
 	it('uses file-version approval wording for images and cancels without a status mutation', async () => {
 		vi.mocked(api.fetchAnnotations).mockResolvedValue({ annotations: [], threads: {}, mediaVersion: 'v1' })
 		await mount(false)

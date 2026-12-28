@@ -55,13 +55,14 @@ test.describe('@smoke toast placement', () => {
 		await openMediaAndAnnotationsTab(page, { baseURL: base, fileName })
 
 		// Ensure we're in the Open view (new comments land there).
-		await page.locator('button:has-text("Open")').first().click().catch(() => {})
+		const sidebar = page.locator('.app-sidebar .ma-sidebar')
+		await expect(sidebar.getByRole('radio', { name: 'Open', exact: true })).toBeChecked()
 
 		// DELETE flow: create a thread and delete it.
 		const messageDelete = `toast-e2e delete ${Date.now()}`
-		const commentBtn = page.locator('button:has-text("Comment")').first()
+		const commentBtn = sidebar.getByRole('button', { name: 'Comment', exact: true })
 		await expect(commentBtn).toBeVisible({ timeout: 30_000 })
-		const input = page.locator('textarea:visible').last()
+		const input = sidebar.getByRole('textbox', { name: 'Add a comment…', exact: true })
 		await expect(input).toBeVisible({ timeout: 30_000 })
 		await input.fill(messageDelete)
 		await commentBtn.click()
@@ -80,7 +81,7 @@ test.describe('@smoke toast placement', () => {
 		const deleteBox = await clickWithAnchor(deleteBtn)
 
 		// Confirmation dialog uses regular buttons; pick the confirm action by label.
-		await page.locator('button:has-text("Delete")').last().click()
+		await sidebar.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click()
 		await expect(toast).toHaveClass(/ma-toast--danger/)
 		await expectToastAnchoredAbove(toast, deleteBox)
 

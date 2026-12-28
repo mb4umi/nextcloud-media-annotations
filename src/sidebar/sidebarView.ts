@@ -250,7 +250,7 @@ export function buildFilterRow(params: {
  * @param current Current status
  * @param onChange Change handler
  */
-export function buildStatusRow(current: MediaStatusRecord | null, onChange: (s: MediaStatus) => void): HTMLElement {
+export function buildStatusRow(current: MediaStatusRecord | null, onChange: (s: MediaStatus) => Promise<void>): HTMLElement {
 	const row = el('div', 'ma-status')
 	row.dataset.reviewStatus = current?.status ?? 'none'
 	const select = el('select', 'ma-status__select') as HTMLSelectElement
@@ -265,9 +265,18 @@ export function buildStatusRow(current: MediaStatusRecord | null, onChange: (s: 
 
 	select.value = current?.status ?? 'none'
 	select.disabled = current?.canManage === false
-	select.addEventListener('change', () => {
-		row.dataset.reviewStatus = select.value
-		onChange(select.value as MediaStatus)
+	select.addEventListener('change', async () => {
+		// A pending refresh replaces this row. Do not start another approval on it.
+		if (select.disabled) return
+		select.disabled = true
+		try {
+			await onChange(select.value as MediaStatus)
+		} finally {
+			if (row.isConnected) {
+				select.value = current?.status ?? 'none'
+				select.disabled = false
+			}
+		}
 	})
 
 	const dot = el('span', 'ma-status__dot')
