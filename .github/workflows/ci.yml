@@ -72,7 +72,8 @@ jobs:
           retention-days: 14
   browser:
     needs: runtime
-    runs-on: ubuntu-latest
+    # The locked Playwright version provides Chromium for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

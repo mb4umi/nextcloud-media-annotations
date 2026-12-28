@@ -4,6 +4,8 @@ This is the source of truth for local and CI release commands. Packaging never p
 
 ## Reproduce the final source state
 
+2026-12-28T18:32:01+01:00 — Pin browser jobs to Ubuntu 24.04. In [CI run 52345496753](https://github.com/mb4umi/nextcloud-media-annotations/actions/runs/52345496753) for 0.9.14 at `c04d669`, Chromium installation stopped before the browser tests on Ubuntu 26.04 at 2026-12-28 17:17:37 +00:00 (NC33) and 17:17:39 +00:00 (NC34).
+
 1. Use the exact Node version in `.nvmrc` (currently 24.19.0): `nvm install && nvm use`.
 2. Keep `appinfo/info.xml`, `package.json` and both root versions in `package-lock.json` identical. Update `CHANGELOG.md`.
 3. Run `npm ci`. The selected profile in step 4 includes frontend tests, both TypeScript checks, zero-warning ESLint, Stylelint, production build and deterministic packaging. For packaging-only diagnostics, use `npm run release:check`.
