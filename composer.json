@@ -1,0 +1,17 @@
+{
+	"name": "nextcloud/mediaannotations",
+	"description": "Media review and annotation for Nextcloud",
+	"license": "AGPL-3.0-or-later",
+	"autoload": {
+		"psr-4": {
+			"OCA\\MediaAnnotations\\": "lib/"
+		}
+	},
+	"require": {
+		"php": ">=8.2"
+	},
+	"config": {
+		"optimize-autoloader": true,
+		"sort-packages": true
+	}
+}

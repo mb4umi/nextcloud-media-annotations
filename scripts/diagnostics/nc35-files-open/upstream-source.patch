@@ -1,0 +1,105 @@
+--- a/apps/files/src/components/FilesListVirtual.vue
++++ b/apps/files/src/components/FilesListVirtual.vue
+@@ -177,6 +177,8 @@
+ 			FileEntry,
+ 			FileEntryGrid,
+ 			scrollToIndex: 0,
++			lastProcessedOpenRequest: null as string | null,
++			lastOpenIntent: null as { fileId: number } | null,
+ 		}
+ 	},
+ 
+@@ -212,24 +214,16 @@
+ 		isEmpty() {
+ 			return this.nodes.length === 0
+ 		},
++
++		requestedOpenQuery() {
++			const targetAvailable = this.nodes.some((node) => node.fileid === this.fileId)
++			return `${this.fileId}:${this.openFile}:${this.openDetails}:${targetAvailable}`
++		},
+ 	},
+ 
+ 	watch: {
+-		// If nodes gets populated and we have a fileId,
+-		// an openFile or openDetails, we fire the appropriate actions.
+-		isEmpty() {
+-			this.handleOpenQueries()
+-		},
+-
+-		fileId() {
+-			this.handleOpenQueries()
+-		},
+-
+-		openFile() {
+-			this.handleOpenQueries()
+-		},
+-
+-		openDetails() {
++		// Observe the whole request once, including a target arriving in a nonempty list.
++		requestedOpenQuery() {
+ 			this.handleOpenQueries()
+ 		},
+ 	},
+@@ -250,6 +244,8 @@
+ 		// Add events on parent to cover both the table and DragAndDrop notice
+ 		const mainContent = window.document.querySelector('main.app-content') as HTMLElement
+ 		mainContent.addEventListener('dragover', this.onDragOver)
++		// Cached nodes and a ready route need no watcher transition on mount.
++		this.handleOpenQueries()
+ 	},
+ 
+ 	beforeUnmount() {
+@@ -259,6 +255,13 @@
+ 
+ 	methods: {
+ 		handleOpenQueries() {
++			if (!this.openFile || this.lastOpenIntent?.fileId !== this.fileId) {
++				this.lastOpenIntent = null
++			}
++			if (this.lastProcessedOpenRequest === this.requestedOpenQuery) {
++				return
++			}
++			this.lastProcessedOpenRequest = this.requestedOpenQuery
+ 			// If the list is empty, or we don't have a fileId,
+ 			// there's nothing to be done.
+ 			if (this.isEmpty || this.fileId === null) {
+@@ -352,13 +355,31 @@
+ 				// Some file types do not have a default action (e.g. they can only be downloaded)
+ 				// So if there is an enabled default action, so execute it
+ 				if (defaultAction) {
+-					logger.debug('Opening file ' + node.path, { node })
+-					return await defaultAction.exec({
+-						nodes: [node],
+-						view: this.currentView,
+-						folder: this.currentFolder,
+-						contents: this.nodes,
+-					})
++					if (this.lastOpenIntent?.fileId === fileId) {
++						return
++					}
++					const intent = { fileId }
++					this.lastOpenIntent = intent
++					try {
++						logger.debug('Opening file ' + node.path, { node })
++						const result = await defaultAction.exec({
++							nodes: [node],
++							view: this.currentView,
++							folder: this.currentFolder,
++							contents: this.nodes,
++						})
++						if (result === false && this.lastOpenIntent === intent) {
++							this.lastOpenIntent = null
++							this.lastProcessedOpenRequest = null
++						}
++						return result
++					} catch (error) {
++						if (this.lastOpenIntent === intent) {
++							this.lastOpenIntent = null
++							this.lastProcessedOpenRequest = null
++						}
++						throw error
++					}
+ 				}
+ 			}
+ 			// The file is either a folder or has no default action other than downloading

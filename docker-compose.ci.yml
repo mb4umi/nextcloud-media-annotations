@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MYSQL_ROOT_PASSWORD: nextcloud
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-unextcloud", "-pnextcloud"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  nextcloud:
+    image: ${NEXTCLOUD_IMAGE:?Select the pinned image using scripts/ci/nextcloud-version.mjs}
+    ports:
+      - "${NC_HTTP_BIND:-127.0.0.1}:${NC_HTTP_PORT:-8080}:80"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud
+      NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER:-admin}
+      NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD:-admin}
+    volumes:
+      - nc_data:/var/www/html
+      # Mount the app source outside /var/www/html so the image
+      # does not fail its recursive chown/init when bind-mounted paths are present.
+      # The workflow copies /app-src into /var/www/html/custom_apps/mediaannotations.
+      - .:/app-src:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  nc_data:
+

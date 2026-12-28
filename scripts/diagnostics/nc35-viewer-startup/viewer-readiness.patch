@@ -1,0 +1,44 @@
+--- a/src/views/Viewer.vue
++++ b/src/views/Viewer.vue
+@@ -294,10 +294,10 @@
+ 				&& (this.canLoop || !this.isEndOfList)
+ 		},
+ 		file() {
+-			return this.Viewer.file
++			return this.isLoaded ? this.Viewer.file : ''
+ 		},
+ 		fileInfo() {
+-			return this.Viewer.fileInfo
++			return this.isLoaded ? this.Viewer.fileInfo : null
+ 		},
+ 		comparisonFileInfo() {
+ 			return this.Viewer.compareFileInfo
+@@ -532,7 +532,13 @@
+ 		}
+ 
+ 		// register on load
+-		document.addEventListener('DOMContentLoaded', () => {
++		let handlersInitialized = false
++		const initializeHandlers = () => {
++			if (handlersInitialized) {
++				return
++			}
++			handlersInitialized = true
++
+ 			// load all init handlers
+ 			if (window._oca_viewer_handlers) {
+ 				window._oca_viewer_handlers.forEach((handler) => {
+@@ -553,7 +559,12 @@
+ 			this.isLoaded = true
+ 
+ 			logger.info(`${this.handlers.length} viewer handlers registered`, { handlers: this.handlers })
+-		})
++		}
++		if (document.readyState === 'loading') {
++			document.addEventListener('DOMContentLoaded', initializeHandlers, { once: true })
++		} else {
++			initializeHandlers()
++		}
+ 
+ 		window.addEventListener('resize', this.onResize)
+ 	},

@@ -1,0 +1,22 @@
+# Disposable databases for scripts/ci/run-php-matrix.sh; no host ports.
+services:
+  mysql:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: Matrix-NC33-2026
+    healthcheck:
+      # ping succeeds even on authentication errors during first-time setup.
+      # Require the configured password and the final TCP server before tests.
+      test: [CMD, mariadb, --protocol=TCP, -h, 127.0.0.1, -uroot, -pMatrix-NC33-2026, -e, "SELECT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+  pgsql:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: Matrix-NC33-2026
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres]
+      interval: 2s
+      timeout: 5s
+      retries: 60

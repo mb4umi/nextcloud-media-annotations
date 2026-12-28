@@ -1,0 +1,82 @@
+{
+	"name": "mediaannotations",
+	"version": "0.9.13",
+	"description": "Media review and annotation for Nextcloud",
+	"license": "AGPL-3.0-or-later",
+	"private": true,
+	"scripts": {
+		"build": "NODE_ENV=production webpack --progress --config webpack.config.js",
+		"dev": "NODE_ENV=development webpack --progress --watch --config webpack.config.js",
+		"scan:browser": "node ./scripts/playwright-scan.mjs",
+		"demo:open-annotations": "node ./scripts/playwright-open-annotations.mjs",
+		"demo:overlay-open-annotations": "node ./scripts/playwright-overlay-open-annotations.mjs",
+		"e2e": "node scripts/run-e2e-smoke.mjs --grep @smoke\\|@acceptance",
+		"e2e:smoke": "node ./scripts/run-e2e-smoke.mjs",
+		"e2e:acceptance": "node ./scripts/run-e2e-smoke.mjs --grep '@smoke|@acceptance'",
+		"precommit": "npm test && npm run typecheck && npm run typecheck:e2e && npm run lint -- --max-warnings=0 && npm run stylelint",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"prepare": "husky",
+		"lint": "eslint --ext .js,.ts src",
+		"lint:fix": "eslint --ext .js,.ts --fix src",
+		"stylelint": "stylelint 'css/**/*.scss'",
+		"stylelint:fix": "stylelint 'css/**/*.scss' --fix",
+		"typecheck": "tsc --noEmit",
+		"typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
+		"prebuild": "node scripts/check-node.mjs",
+		"pretest": "node scripts/check-node.mjs",
+		"release:check": "node scripts/verify-release.mjs",
+		"release:package": "node scripts/stage-package.mjs build/sign/mediaannotations && python3 scripts/package-release.py",
+		"release:archive": "python3 scripts/package-release.py",
+		"test:light": "node scripts/ci/run-profile.mjs light",
+		"test:local": "npm run precommit && npm run test:tooling && node scripts/ci/php-syntax.mjs",
+		"test:full": "node scripts/ci/run-profile.mjs full",
+		"test:compatibility": "node scripts/ci/run-profile.mjs compatibility",
+		"test:tooling": "node --test test/tooling/*.test.mjs"
+	},
+	"dependencies": {
+		"@nextcloud/axios": "^2.5.1",
+		"@nextcloud/event-bus": "^3.3.1",
+		"@nextcloud/files": "^4.0.0",
+		"@nextcloud/l10n": "^3.1.0",
+		"@nextcloud/paths": "^2.4.0",
+		"@nextcloud/router": "^3.0.1",
+		"@nextcloud/sharing": "^0.3.0",
+		"vue": "^3.4.38"
+	},
+	"devDependencies": {
+		"@nextcloud/eslint-config": "^8.4.1",
+		"@nextcloud/stylelint-config": "^3.0.1",
+		"@nextcloud/webpack-vue-config": "^6.1.0",
+		"@playwright/test": "^1.59.1",
+		"@types/node": "^22.15.18",
+		"@vue/compiler-sfc": "^3.4.38",
+		"css-loader": "^7.1.2",
+		"husky": "^9.1.7",
+		"jsdom": "^29.0.2",
+		"playwright": "^1.59.1",
+		"sass": "^1.87.0",
+		"sass-loader": "^16.0.5",
+		"style-loader": "^4.0.0",
+		"ts-loader": "^9.5.1",
+		"typescript": "^5.6.3",
+		"vitest": "^4.1.11",
+		"vue-loader": "^17.4.2"
+	},
+	"engines": {
+		"node": ">=24 <25"
+	},
+	"overrides": {
+		"fast-xml-parser@<5.12.0": "^5.12.1",
+		"qs@<6.16.2": "^6.16.2",
+		"uuid@<11.1.1": "^11.1.1",
+		"minimatch@>=7.0.0 <11.0.10": "^11.0.10",
+		"websocket-driver@<=0.8.2": "^0.8.3",
+		"file-entry-cache@<8": {
+			"flat-cache": "^4.0.1"
+		},
+		"htmlparser2@8": {
+			"domutils": "^4.1.2"
+		}
+	}
+}

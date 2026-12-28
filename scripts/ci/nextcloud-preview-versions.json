@@ -1,0 +1,6 @@
+{
+  "35": {
+    "image": "nextcloud:35.0.2-apache",
+    "previewPort": 18090
+  }
+}

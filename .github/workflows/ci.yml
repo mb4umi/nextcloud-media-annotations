@@ -1,0 +1,159 @@
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 'Light by default; Full is required before x.x.0'
+        type: choice
+        options: [light, compatibility, full]
+        default: light
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  NC_TEST_PROFILE: ${{ inputs.profile || 'light' }}
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - run: npm ci
+      - run: node scripts/ci/run-profile.mjs "$NC_TEST_PROFILE" runtime
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-runtime
+          path: |
+            build/mediaannotations.tar.gz
+            build/deploy/nextcloud-media-annotations.zip
+            build/acceptance/release.json
+            build/acceptance/${{ env.NC_TEST_PROFILE }}/runtime/evidence.json
+  backend:
+    needs: runtime
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        nextcloud: ['33', '34']
+    env:
+      NC_VERSION: ${{ matrix.nextcloud }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-runtime
+          path: build
+      - uses: actions/cache@v4
+        with:
+          path: build/cache
+          key: core-tools-${{ runner.os }}-nc${{ matrix.nextcloud }}-${{ hashFiles('scripts/ci/nextcloud-versions.json', 'scripts/ci/run-php-matrix.sh') }}
+      - run: node scripts/ci/run-profile.mjs "$NC_TEST_PROFILE" backend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-nc${{ matrix.nextcloud }}
+          path: build/acceptance/${{ env.NC_TEST_PROFILE }}/backend-nc${{ matrix.nextcloud }}
+          retention-days: 14
+  browser:
+    needs: runtime
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        nextcloud: ['33', '34']
+        engine: ${{ fromJSON(inputs.profile == 'full' && '["chromium", "firefox", "webkit", "mobile-chromium", "mobile-webkit"]' || '["all"]') }}
+    env:
+      NC_VERSION: ${{ matrix.nextcloud }}
+      NC_BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-runtime
+          path: build
+      - name: Extract verified runtime (no rebuild)
+        run: mkdir -p build/sign && tar -xzf build/mediaannotations.tar.gz -C build/sign
+      - name: Install selected browser engines
+        run: |
+          engine="${NC_BROWSER_ENGINE#mobile-}"
+          if [ "$engine" = all ]; then engine=chromium; fi
+          npx playwright install --with-deps "$engine"
+      - run: node scripts/ci/run-profile.mjs "$NC_TEST_PROFILE" browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-nc${{ matrix.nextcloud }}-${{ matrix.engine }}
+          path: build/acceptance/${{ env.NC_TEST_PROFILE }}/browser-nc${{ matrix.nextcloud }}${{ matrix.engine != 'all' && format('-{0}', matrix.engine) || '' }}
+          retention-days: 14
+  upgrade:
+    if: inputs.profile == 'compatibility' || inputs.profile == 'full'
+    needs: runtime
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-runtime
+          path: build
+      - run: mkdir -p build/sign && tar -xzf build/mediaannotations.tar.gz -C build/sign
+      - run: node scripts/ci/run-profile.mjs "$NC_TEST_PROFILE" upgrade
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upgrade
+          path: build/acceptance/${{ env.NC_TEST_PROFILE }}/upgrade
+          retention-days: 14
+  light:
+    name: Light
+    if: always()
+    needs: [runtime, backend, browser, upgrade]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Require all selected jobs
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          node --input-type=module -e '
+            const jobs = JSON.parse(process.env.JOB_RESULTS);
+            for (const [name, job] of Object.entries(jobs)) {
+              if (name === "upgrade" && process.env.NC_TEST_PROFILE === "light" && job.result === "skipped") continue;
+              if (job.result !== "success") throw new Error(`${name}: ${job.result}`);
+            }'
+      - uses: actions/download-artifact@v4
+        with:
+          path: build/ci-evidence
+      - run: node scripts/ci/collect-evidence.mjs "$NC_TEST_PROFILE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification-evidence
+          path: build/acceptance/verification.json

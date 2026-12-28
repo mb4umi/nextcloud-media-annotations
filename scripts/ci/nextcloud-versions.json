@@ -1,0 +1,24 @@
+{
+  "33": {
+    "image": "nextcloud:33.0.9-apache",
+    "coreRef": "v33.0.9",
+    "php": [
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "previewPort": 18084
+  },
+  "34": {
+    "image": "nextcloud:34.0.4-apache",
+    "coreRef": "v34.0.4",
+    "php": [
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "previewPort": 18085
+  }
+}

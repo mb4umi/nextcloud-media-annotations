@@ -1,0 +1,81 @@
+name: Nextcloud master (optional)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phpunit-edge:
+    name: "PHPUnit (Nextcloud master, allowed failure)"
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout Nextcloud server (master)
+        uses: actions/checkout@v4
+        with:
+          repository: nextcloud/server
+          ref: master
+          path: nextcloud
+
+      - name: Checkout app into Nextcloud apps/
+        uses: actions/checkout@v4
+        with:
+          path: nextcloud/apps/mediaannotations
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: apcu
+          ini-values: apc.enable_cli=1
+
+      - name: Init Nextcloud submodules (3rdparty)
+        working-directory: nextcloud
+        run: git submodule update --init --recursive
+
+      - name: Install server dependencies (incl test tooling)
+        working-directory: nextcloud
+        run: composer install --no-interaction --no-progress
+
+      - name: Ensure PHPUnit toolchain exists (vendor-bin/phpunit)
+        working-directory: nextcloud
+        run: |
+          set -euo pipefail
+          if [ ! -f "vendor-bin/phpunit/vendor/phpunit/phpunit/phpunit" ]; then
+            composer bin phpunit install --no-interaction --no-progress
+          fi
+          test -f "vendor-bin/phpunit/vendor/phpunit/phpunit/phpunit"
+
+      - name: Install Nextcloud (sqlite, for PHPUnit bootstrap)
+        working-directory: nextcloud
+        env:
+          NEXTCLOUD_CONFIG_DIR: ${{ github.workspace }}/.tmp/nc-config
+        run: |
+          set -euo pipefail
+          rm -rf "$NEXTCLOUD_CONFIG_DIR"
+          mkdir -p "$NEXTCLOUD_CONFIG_DIR" "${NEXTCLOUD_CONFIG_DIR}/data"
+          php occ maintenance:install \
+            --no-interaction \
+            --database sqlite \
+            --database-name nextcloud \
+            --admin-user admin \
+            --admin-pass "NcCiAdmin!2026" \
+            --data-dir "${NEXTCLOUD_CONFIG_DIR}/data"
+          php occ app:enable --force mediaannotations
+
+      - name: Run app PHPUnit
+        working-directory: nextcloud/apps/mediaannotations
+        env:
+          NEXTCLOUD_CONFIG_DIR: ${{ github.workspace }}/.tmp/nc-config
+          CONFIG_DIR: ../.tmp/nc-config
+        run: |
+          MEDIAANNOTATIONS_TEST_ISOLATED=1 ../../vendor-bin/phpunit/vendor/phpunit/phpunit/phpunit -c phpunit.xml --fail-on-empty-test-suite --log-junit phpunit-results.xml
+          test -s phpunit-results.xml
+
+      - name: Preserve master PHPUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpunit-nextcloud-master
+          path: nextcloud/apps/mediaannotations/phpunit-results.xml
+          retention-days: 14
+

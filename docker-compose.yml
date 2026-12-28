@@ -1,0 +1,6 @@
+# Load with COMPOSE_FILE=docker-compose.ci.yml:docker-compose.yml.
+# Prefer scripts/ci/start-preview.sh for safe, version-selected previews.
+services:
+  nextcloud:
+    volumes:
+      - .:/var/www/html/custom_apps/mediaannotations:ro

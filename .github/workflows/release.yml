@@ -1,0 +1,63 @@
+name: Prepare signed release
+on:
+  workflow_dispatch:
+    inputs:
+      verification_run_id:
+        description: 'Successful CI run on this commit (Full for x.x.0; compatibility for 0.9.4)'
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Require successful CI on this SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFICATION_RUN_ID: ${{ inputs.verification_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$VERIFICATION_RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VERIFICATION_RUN_ID" > /tmp/verification-run.json
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const r = JSON.parse(readFileSync("/tmp/verification-run.json", "utf8"));
+            if (r.head_sha !== process.env.GITHUB_SHA || r.conclusion !== "success" || r.path !== ".github/workflows/ci.yml") throw new Error("Expected successful CI on the release SHA");'
+          gh run download "$VERIFICATION_RUN_ID" --repo "$GITHUB_REPOSITORY" --name verification-evidence --dir build/verified
+      - run: npm ci
+      - run: npm run release:check
+      - run: node scripts/ci/check-release-evidence.mjs build/verified/verification.json
+      - name: Sign app content and final archive
+        env:
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          APP_PUBLIC_CERTIFICATE: ${{ secrets.APP_PUBLIC_CERTIFICATE }}
+        run: |
+          set -euo pipefail
+          test -n "$APP_PRIVATE_KEY" && test -n "$APP_PUBLIC_CERTIFICATE"
+          key_dir=$(mktemp -d)
+          trap 'rm -rf "$key_dir"' EXIT
+          printf '%s\n' "$APP_PRIVATE_KEY" > "$key_dir/mediaannotations.key"
+          printf '%s\n' "$APP_PUBLIC_CERTIFICATE" > "$key_dir/mediaannotations.crt"
+          chmod 600 "$key_dir/mediaannotations.key"
+          APP_DIR="$PWD/build/sign/mediaannotations" PRIVATE_KEY="$key_dir/mediaannotations.key" CERTIFICATE="$key_dir/mediaannotations.crt" bash scripts/sign-package.sh
+          npm run release:archive
+          openssl dgst -sha512 -sign "$key_dir/mediaannotations.key" build/mediaannotations.tar.gz | openssl base64 -A > build/mediaannotations.tar.gz.sig
+          sha256sum build/mediaannotations.tar.gz build/deploy/nextcloud-media-annotations.zip > build/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-release
+          path: |
+            build/mediaannotations.tar.gz
+            build/mediaannotations.tar.gz.sig
+            build/deploy/nextcloud-media-annotations.zip
+            build/SHA256SUMS
+            build/verified/verification.json

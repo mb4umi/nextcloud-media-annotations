@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>mediaannotations</id>
+    <name>Media Annotations</name>
+    <summary>Media review, commenting, and annotations for Nextcloud</summary>
+    <website>https://github.com/mb4umi/nextcloud-media-annotations</website>
+    <repository type="git">https://github.com/mb4umi/nextcloud-media-annotations.git</repository>
+    <description><![CDATA[
+Annotate and review videos and images directly in Nextcloud. Leave timestamped feedback, discuss changes in threads, and track review status. Optimize your Video workflow as a editor or producer in contact with your clients. Simple, easy, free.
+
+- Add timestamped comments to videos and images
+- Click comments to jump to the associated timestamp
+- Keep reviews and approvals tied to a specific file version
+- Sidebar auto-opens for supported media files
+- Mark comments as done independently of video approval
+- Approve videos as an authenticated team member
+- Assign the responsible editor and notify them about feedback
+- Receive configurable email digests for new or returning commenters
+- Automatically load new comments, edit your own feedback and export CSV or SRT
+- View compact review summaries in the project folder
+    ]]></description>
+    <version>0.9.13</version>
+    <licence>AGPL-3.0-or-later</licence>
+    <author mail="kontakt@mikabaumeister.de">Media Annotations Team</author>
+    <namespace>MediaAnnotations</namespace>
+    <category>multimedia</category>
+    <category>workflow</category>
+    <bugs>https://github.com/mb4umi/nextcloud-media-annotations/issues</bugs>
+    <dependencies>
+        <nextcloud min-version="33" max-version="35"/>
+        <php min-version="8.2"/>
+    </dependencies>
+
+    <settings>
+        <admin-section>OCA\MediaAnnotations\Settings\AdminSection</admin-section>
+    </settings>
+
+    <notifications>
+        <provider>OCA\MediaAnnotations\Notification\Notifier</provider>
+    </notifications>
+
+    <activity>
+        <settings>
+            <setting>OCA\MediaAnnotations\Activity\Setting</setting>
+        </settings>
+        <providers>
+            <provider>OCA\MediaAnnotations\Activity\Provider</provider>
+        </providers>
+    </activity>
+
+    <commands>
+        <command>OCA\MediaAnnotations\Command\CleanupOrphanedAnnotations</command>
+    </commands>
+
+    <repair-steps>
+        <post-migration>
+            <step>OCA\MediaAnnotations\Repair\OrphanedAnnotationsRepairStep</step>
+        </post-migration>
+    </repair-steps>
+</info>
