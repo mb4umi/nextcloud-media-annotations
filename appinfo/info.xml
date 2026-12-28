@@ -3,42 +3,53 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>mediaannotations</id>
     <name>Media Annotations</name>
-    <summary>Media review, commenting, and annotations for Nextcloud</summary>
-    <website>https://github.com/mb4umi/nextcloud-media-annotations</website>
-    <repository type="git">https://github.com/mb4umi/nextcloud-media-annotations.git</repository>
+    <summary>Review videos and images with timed comments, drawings and approvals</summary>
     <description><![CDATA[
-Annotate and review videos and images directly in Nextcloud. Leave timestamped feedback, discuss changes in threads, and track review status. Optimize your Video workflow as a editor or producer in contact with your clients. Simple, easy, free.
+Open a video or image in Nextcloud Files and leave feedback where it matters. Pause a video to draw on a frame, then click a comment to return to that moment.
 
-- Add timestamped comments to videos and images
-- Click comments to jump to the associated timestamp
-- Keep reviews and approvals tied to a specific file version
-- Sidebar auto-opens for supported media files
-- Mark comments as done independently of video approval
-- Approve videos as an authenticated team member
-- Assign the responsible editor and notify them about feedback
-- Receive configurable email digests for new or returning commenters
-- Automatically load new comments, edit your own feedback and export CSV or SRT
-- View compact review summaries in the project folder
+- Discuss feedback in threads with your team or guests on shared links.
+- Assign an editor and track open and completed comments.
+- Approve a specific file version and keep earlier reviews available to your team.
+- Import timestamped feedback from TXT, SRT, WebVTT, CSV or JSON files.
+- Export comments as CSV or SRT and configure email digests.
+- Check review status across a folder.
+
+On Nextcloud 35, a Viewer startup issue can affect opening media in WebKit browsers. See the project README for details.
     ]]></description>
-    <version>0.9.13</version>
+    <version>0.9.14</version>
     <licence>AGPL-3.0-or-later</licence>
     <author mail="kontakt@mikabaumeister.de">Media Annotations Team</author>
     <namespace>MediaAnnotations</namespace>
+    <documentation>
+        <user>https://github.com/mb4umi/nextcloud-media-annotations/blob/master/README.md</user>
+        <admin>https://github.com/mb4umi/nextcloud-media-annotations/blob/master/README.md#for-administrators</admin>
+        <developer>https://github.com/mb4umi/nextcloud-media-annotations/blob/master/docs/ARCHITECTURE.md</developer>
+    </documentation>
     <category>multimedia</category>
     <category>workflow</category>
+    <website>https://github.com/mb4umi/nextcloud-media-annotations</website>
     <bugs>https://github.com/mb4umi/nextcloud-media-annotations/issues</bugs>
+    <repository type="git">https://github.com/mb4umi/nextcloud-media-annotations.git</repository>
+    <screenshot>https://raw.githubusercontent.com/mb4umi/nextcloud-media-annotations/master/docs/screenshots/video.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/mb4umi/nextcloud-media-annotations/master/docs/screenshots/image.png</screenshot>
     <dependencies>
-        <nextcloud min-version="33" max-version="35"/>
         <php min-version="8.2"/>
+        <nextcloud min-version="33" max-version="35"/>
     </dependencies>
+
+    <repair-steps>
+        <post-migration>
+            <step>OCA\MediaAnnotations\Repair\OrphanedAnnotationsRepairStep</step>
+        </post-migration>
+    </repair-steps>
+
+    <commands>
+        <command>OCA\MediaAnnotations\Command\CleanupOrphanedAnnotations</command>
+    </commands>
 
     <settings>
         <admin-section>OCA\MediaAnnotations\Settings\AdminSection</admin-section>
     </settings>
-
-    <notifications>
-        <provider>OCA\MediaAnnotations\Notification\Notifier</provider>
-    </notifications>
 
     <activity>
         <settings>
@@ -48,14 +59,4 @@ Annotate and review videos and images directly in Nextcloud. Leave timestamped f
             <provider>OCA\MediaAnnotations\Activity\Provider</provider>
         </providers>
     </activity>
-
-    <commands>
-        <command>OCA\MediaAnnotations\Command\CleanupOrphanedAnnotations</command>
-    </commands>
-
-    <repair-steps>
-        <post-migration>
-            <step>OCA\MediaAnnotations\Repair\OrphanedAnnotationsRepairStep</step>
-        </post-migration>
-    </repair-steps>
 </info>

@@ -1,12 +1,11 @@
-# App Store checklist
+# App Store listing
 
-Use [RELEASE.md](RELEASE.md) for the complete build, signing, registration and publishing workflow. This file covers listing content only.
+Prepared 2026-12-28T17:49:00+01:00 for 0.9.14 from `b87d195` with local release changes. The package declares Nextcloud 33–35. The Light CI profile covers 33 and 34. Keep the Viewer limitation for NC35 visible until resolved.
 
-- `appinfo/info.xml`: app ID, name, English description, semantic version, `AGPL-3.0-or-later` SPDX license, author/contact, issue tracker and tested compatibility (currently Nextcloud 33 and 34).
-- `CHANGELOG.md`: release notes included in the runtime package.
-- Add documentation URLs and HTTPS screenshot URLs to the app metadata when preparing the listing. The Store imports metadata from the archive; do not assume portal-only fields or a direct archive upload.
-- Screenshots should show timestamped feedback, drawings, guest review and the distinction between done comments and video approval. Recommended working size: 1920×1080; check legibility at smaller widths. Each hosted image must meet the Store's current limits (currently 2 MiB).
-- Verify categories `multimedia` and `workflow`, source URL and support links.
-- Verify the public release download is reachable and uses the exact signed archive whose detached signature was submitted.
+- [Certificate request #1674](https://github.com/nextcloud/app-certificate-requests/pull/1674) covers the app ID `mediaannotations`.
+- Check the metadata with the current [Store schema](https://apps.nextcloud.com/schema/apps/info.xsd) before signing. Download the XSD and run `xmllint --noout --schema info.xsd appinfo/info.xml`.
+- The two [screenshots](screenshots/) show the local NC34.0.4 Viewer with original demo media and simulated comments and review state. They are hosted outside the runtime archive. Verify both public PNG links and the documentation links after pushing.
+- The production build excludes the injected Node Buffer global previously pulled in by the unused SAX stream adapter. The SDK test exercises browser SVG validation.
+- Follow [RELEASE.md](RELEASE.md) for CI evidence, registration and signing. Submit the public URL of the signed archive and its detached signature. Verify the download against the signed file before submission.
 
-An App Store listing does not automatically confer Nextcloud's “official” or “approved” status. Follow the [Store guidelines](https://docs.nextcloud.com/server/stable/developer_manual/app_publishing_maintenance/publishing.html) and [metadata specification](https://nextcloudappstore.readthedocs.io/en/stable/developer.html).
+An App Store listing does not automatically confer Nextcloud's “official” or “approved” status. See the [Store guidelines](https://docs.nextcloud.com/server/stable/developer_manual/app_publishing_maintenance/publishing.html) and [metadata specification](https://nextcloudappstore.readthedocs.io/en/stable/developer.html).

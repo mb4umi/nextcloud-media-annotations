@@ -23,7 +23,10 @@ if (process.env.NODE_ENV === 'production') {
 	}
 }
 
-// is-svg uses SAX's browser parser, not its optional Node stream adapter.
+// SVG validation parses strings. Only SAX's unused Node stream adapter
+// needs the injected Buffer global. Keep explicit buffer imports available.
+const polyfills = webpackConfig.plugins.find(plugin => plugin.constructor.name === 'NodePolyfillPlugin')
+if (polyfills) polyfills.options.excludeAliases.push('Buffer')
 webpackConfig.resolve.fallback = { ...webpackConfig.resolve.fallback, stream: false }
 
 // Enforce the complete bundle budget; release:check also gates gzip.

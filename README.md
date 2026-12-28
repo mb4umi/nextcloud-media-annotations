@@ -2,7 +2,9 @@
 
 Leave **timestamped feedback** on videos and images, **discuss in threads**, and track **review status**—directly inside Nextcloud. Built for teams that review visual work together (video, photo, design files).
 
-**Version 0.9.13 declares support for Nextcloud 33, 34 and 35.** NC35's bundled Viewer has a startup race; a [separate Viewer correction](docs/NC35-WEBKIT-FIX-2026-11-16.md) passes all ten affected WebKit cases locally. The app package does not apply that dependency patch. Existing annotations, share settings and deletion receipts are retained on upgrade.
+**Version 0.9.14 declares support for Nextcloud 33, 34 and 35.** NC35's bundled Viewer has a startup race; a [separate Viewer correction](docs/NC35-WEBKIT-FIX-2026-11-16.md) passes all ten affected WebKit cases locally. The app package does not apply that dependency patch. Existing annotations, share settings and deletion receipts are retained on upgrade.
+
+![Timed feedback and replies in the Nextcloud Viewer](docs/screenshots/video.png)
 
 ## What you can do
 

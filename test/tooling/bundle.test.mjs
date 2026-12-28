@@ -46,7 +46,7 @@ async function compileBrowserEntry(config, entry, scratch, filename) {
  return stats
 }
 
-test('browser SDK validates sidebar SVG icons without Node stream polyfills', async () => {
+test('browser SDK validates sidebar SVG icons without Node stream or Buffer polyfills', async () => {
  const config = productionConfig()
  assert.equal(config.resolve.fallback.stream, false)
  const scratch = mkdtempSync(join(tmpdir(), 'mediaannotations-browser-sdk-'))
@@ -58,7 +58,8 @@ test('browser SDK validates sidebar SVG icons without Node stream polyfills', as
   // tests mock it and would miss a broken optional sax stream dependency.
   const stats = await compileBrowserEntry(config, entry, scratch, 'sdk.js')
   const modules = stats.toJson({ all: false, modules: true, nestedModules: true }).modules
-  assert.equal(JSON.stringify(modules).includes('stream-browserify'), false)
+  const moduleNames = JSON.stringify(modules).replaceAll('\\', '/')
+  assert.doesNotMatch(moduleNames, /stream-browserify|node_modules\/buffer\/index\.js/)
 
   dom = new JSDOM('<!doctype html><head data-user="test"></head>', {
    url: 'https://nextcloud.example/apps/files/', runScripts: 'outside-only',
