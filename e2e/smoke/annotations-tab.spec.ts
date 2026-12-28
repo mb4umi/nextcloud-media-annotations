@@ -260,12 +260,19 @@ test.describe('@smoke annotations sidebar', () => {
 		const sidebar = page.locator('.ma-public-sidebar .ma-sidebar')
 		await expect(sidebar).toBeVisible({ timeout: 30_000 })
 		await expect(sidebar.locator('.ma-new-comment__input')).toHaveAttribute('placeholder', 'Comment at 0:01')
-		await sidebar.locator('.ma-new-comment__guest-input').pressSequentially('Video Guest')
+		// The composer exists before the public review has loaded its writable revision.
+		await expect(sidebar.locator('.ma-sidebar__threads')).toHaveAttribute('aria-busy', 'false')
+		const guestName = sidebar.getByRole('textbox', { name: 'Your name', exact: true })
+		await guestName.fill('Video Guest')
+		await expect(guestName).toHaveValue('Video Guest')
 		const message = `video-e2e ${Date.now()}`
-		const posted = page.waitForResponse((response) => response.request().method() === 'POST' && response.url().includes('/annotations'))
-		await sidebar.locator('.ma-new-comment__input').fill(message)
-		await sidebar.locator('.ma-new-comment__input').press('Enter')
-		const response = await posted
+		const composer = sidebar.locator('.ma-new-comment__input')
+		await composer.fill(message)
+		await expect(composer).toHaveValue(message)
+		const [response] = await Promise.all([
+			page.waitForResponse(response => response.request().method() === 'POST' && response.url().includes('/annotations')),
+			composer.press('Enter'),
+		])
 		expect(response.ok()).toBe(true)
 		expect((await response.json()).ocs.data.timestampMs).toBeGreaterThanOrEqual(900)
 		await expect(sidebar.getByText(message, { exact: true })).toBeVisible()
