@@ -1,3 +1,9 @@
+# 0.9.15 — 2026-12-29T13:02:24+01:00
+
+- Keep confirmation buttons inside narrow sidebars, including long translated labels.
+- Show approved versions in green, reviewed versions without approval in blue, versions in review in red and old versions in grey.
+- Update the app icon and add concise feature lists in English and German.
+
 # 0.9.14 — release candidate prepared 2026-12-28T17:46:06+01:00
 
 - Import timestamped feedback, keep reviews tied to file revisions and protect guest feedback on shared links.

@@ -329,15 +329,19 @@ body:has(#viewer) .ma-public-sidebar {
 }
 
 .ma-status[data-review-status="in_review"] {
-	--ma-status-color: #2f8bfd;
+	--ma-status-color: #e03131;
 }
 
 .ma-status[data-review-status="reviewed"] {
+	--ma-status-color: #2f8bfd;
+}
+
+.ma-status[data-review-status="approved"] {
 	--ma-status-color: #2f9e44;
 }
 
 .ma-status[data-review-status="old_version"] {
-	--ma-status-color: #e03131;
+	--ma-status-color: #868686;
 }
 
 .ma-status .ma-status__select {
@@ -1100,6 +1104,11 @@ body:has(#viewer) .ma-public-sidebar {
 }
 
 .ma-confirm__panel {
+	box-sizing: border-box;
+	min-width: 0;
+	max-height: 100%;
+	overflow: auto;
+	overflow-wrap: anywhere;
 	background: var(--color-main-background);
 	border: 1px solid color-mix(in srgb, var(--color-border) 72%, transparent);
 	border-radius: 12px;
@@ -1127,9 +1136,21 @@ body:has(#viewer) .ma-public-sidebar {
 
 .ma-confirm__actions {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: flex-end;
 	gap: 8px;
 	margin-top: 6px;
+}
+
+.ma-confirm__actions .ma-btn {
+	box-sizing: border-box;
+	flex: 1 1 auto;
+	min-width: 0;
+	max-width: 100%;
+	height: auto;
+	margin: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
 }
 
 // Pencil icon shown inline on annotations that carry a drawing overlay
@@ -1300,10 +1321,6 @@ body:has(#viewer) .ma-public-sidebar {
 	border-radius: 50%;
 	background: var(--ma-status-color);
 	flex-shrink: 0;
-}
-
-.ma-status[data-review-status='approved'] {
-	--ma-status-color: var(--color-success);
 }
 
 .ma-review-toolbar .ma-status {
