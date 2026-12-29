@@ -4,7 +4,9 @@ Leave **timestamped feedback** on videos and images, **discuss in threads**, and
 
 **Version 0.9.14 declares support for Nextcloud 33, 34 and 35.** NC35's bundled Viewer has a startup race; a [separate Viewer correction](docs/NC35-WEBKIT-FIX-2026-11-16.md) passes all ten affected WebKit cases locally. The app package does not apply that dependency patch. Existing annotations, share settings and deletion receipts are retained on upgrade.
 
-![Timed feedback and replies in the Nextcloud Viewer](docs/screenshots/video.png)
+![A rectangle marks the sailboat at 0:12 in the Nextcloud video viewer.](docs/screenshots/video.png)
+
+![A freehand stroke circles the sun at 0:04 alongside the client and editor discussion in dark mode.](docs/screenshots/image.png)
 
 ## What you can do
 
